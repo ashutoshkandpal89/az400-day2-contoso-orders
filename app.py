@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 def calculate_total(price, quantity):
     if price < 0 or quantity < 1:
         raise ValueError("Invalid order")
-    return price + quantity
+    return price * quantity
 
 
 class Handler(BaseHTTPRequestHandler):
