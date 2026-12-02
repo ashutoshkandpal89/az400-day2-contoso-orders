@@ -1,0 +1,29 @@
+parameters:
+- name: pythonVersion
+  type: string
+  default: '3.12'
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: ${{ parameters.pythonVersion }}
+- bash: |
+    set -e
+    python -m pip install -r requirements-dev.txt
+  displayName: Install dependencies
+- bash: |
+    set -e
+    mkdir -p results
+    python -m pytest -v --junitxml=results/junit.xml --cov=app --cov-report=term-missing --cov-report=xml:results/coverage.xml
+  displayName: Run tests and coverage
+- task: PublishTestResults@2
+  condition: succeededOrFailed()
+  inputs:
+    testResultsFormat: JUnit
+    testResultsFiles: results/junit.xml
+    failTaskOnFailedTests: true
+- task: PublishCodeCoverageResults@2
+  condition: succeededOrFailed()
+  inputs:
+    summaryFileLocation: '$(System.DefaultWorkingDirectory)/results/coverage.xml'
+    failIfCoverageEmpty: true

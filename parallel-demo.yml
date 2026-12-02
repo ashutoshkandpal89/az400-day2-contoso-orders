@@ -1,0 +1,25 @@
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+- job: PythonMatrix
+  strategy:
+    matrix:
+      Python311:
+        pythonVersion: '3.11'
+      Python312:
+        pythonVersion: '3.12'
+    maxParallel: 2
+  steps:
+  - template: templates/test.yml
+    parameters:
+      pythonVersion: $(pythonVersion)
+  - bash: sleep 15
+    displayName: Make concurrency visible
+- job: Summary
+  dependsOn: PythonMatrix
+  steps:
+  - bash: echo 'All matrix jobs passed'
