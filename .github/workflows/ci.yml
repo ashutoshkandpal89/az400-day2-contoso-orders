@@ -37,8 +37,23 @@ jobs:
       - name: Smoke test container
         run: |
           docker run -d --name orders -p 127.0.0.1:8080:8080 contoso-orders:ci
-          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/health
-          curl --fail http://localhost:8080/
+
+          echo "Waiting for application startup..."
+
+          curl --fail --retry 15 \
+            --retry-all-errors \
+            --retry-delay 2 \
+            --max-time 5 \
+            http://127.0.0.1:8080/health
+
+          curl --fail http://127.0.0.1:8080/
+
+      - name: Container diagnostics
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs orders || true
+
       - name: Clean up
         if: always()
         run: docker rm -f orders || true
